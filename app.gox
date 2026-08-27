@@ -1,0 +1,107 @@
+package main
+
+import _"embed"
+
+import "github.com/doors-dev/gox"
+
+// The page is self contained: stylesheets and icon are compiled in and served
+// as hash named, cacheable resources, so there is no CDN and no static server.
+var (
+	//go:embed assets/terminal.css
+	terminalCSS []byte
+	//go:embed assets/dtop.css
+	dtopCSS []byte
+	//go:embed assets/ico.png
+	icon []byte
+)
+
+type App struct {
+	m *monitor
+}
+
+// Main is the original index.html, with the template placeholders replaced by
+// bound fragments. Everything outside those fragments renders once.
+elem (a App) Main() {
+	<!doctype html>
+	<html lang="en">
+		<head>
+			<meta charset="utf-8">
+			<meta name="viewport" content="width=device-width, initial-scale=1">
+			<title>dtop</title>
+			~// Doors turns the embedded bytes into resources: hash named URLs,
+			~// immutable cache headers, and minified stylesheets. Stylesheets
+			~// are public and cached by default; a generic resource such as the
+			~// icon needs `cache` to be shared rather than instance scoped.
+			<link href=(icon) rel="icon" type="image/png" cache name="ico.png">
+			<link href=(terminalCSS) rel="stylesheet" name="terminal.css">
+			<link href=(dtopCSS) rel="stylesheet" name="dtop.css">
+		</head>
+		<body>
+			<main class="container">
+				<h1>~("SERVER: ", a.m.Host)</h1>
+				<hr>
+				<section id="metrics" aria-live="polite">
+					~(a.m.CPU.Bind(a.cpu))
+					~(a.m.RAM.Bind(a.ram))
+					~(a.m.Disk.Bind(a.disk))
+					~(a.m.Net.Bind(a.network))
+					<hr>
+					<h2>Processes</h2>
+					~(a.m.Processes.Bind(a.processes))
+				</section>
+				<hr>
+				<small>updates every second</small>
+			</main>
+		</body>
+	</html>
+}
+
+elem (a App) cpu(value int) {
+	~(gauge("CPU", value))
+}
+
+elem (a App) ram(value int) {
+	~(gauge("RAM", value))
+}
+
+elem (a App) disk(value int) {
+	~(gauge("DISK", value))
+}
+
+// gauge is the original's "LABEL bar 42%" line. The spans keep the columns
+// aligned as the numbers change width.
+elem gauge(label string, value int) {
+	<p class="metric">
+		<span class="metric-label">~(label)</span>
+		<span class="metric-bar">~(terminalBar(value))</span>
+		<span class="metric-value">~(value, "%")</span>
+	</p>
+}
+
+elem (a App) network(r rates) {
+	<p class="metric">
+		<span class="metric-label">NET</span>
+		<span class="metric-net">~("↓ ", r.Down, "  ↑ ", r.Up)</span>
+	</p>
+}
+
+elem (a App) processes(rows []Process) {
+	<table>
+		<thead>
+			<tr>
+				<th align="left">COMMAND</th>
+				<th align="right">CPU</th>
+				<th align="right">MEMORY</th>
+			</tr>
+		</thead>
+		<tbody>
+			~(for _, p := range rows {
+				<tr>
+					<td>~(p.Name)</td>
+					<td align="right">~(p.CPU)</td>
+					<td align="right">~(p.Memory)</td>
+				</tr>
+			})
+		</tbody>
+	</table>
+}

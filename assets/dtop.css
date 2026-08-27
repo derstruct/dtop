@@ -1,0 +1,69 @@
+/* dtop layout on top of terminal.css. */
+
+.container {
+  max-width: 60rem;
+  padding: var(--global-space) calc(var(--global-space) * 2);
+}
+
+h1 {
+  margin-bottom: 0;
+}
+
+/* One metric per line: fixed label column, bar, value. */
+.metric {
+  display: flex;
+  align-items: baseline;
+  gap: 1ch;
+  margin: 0.4em 0;
+  font-family: var(--mono-font-stack);
+}
+
+.metric-label {
+  flex: 0 0 5ch;
+  color: var(--secondary-color);
+  letter-spacing: 0.1ch;
+}
+
+/* The gauge is text, so its cells must not collapse or wrap. */
+.metric-bar,
+.metric-net {
+  white-space: pre;
+}
+
+.metric-value {
+  flex: 0 0 5ch;
+  text-align: right;
+}
+
+/* Fixed layout keeps the columns still: with auto layout the browser re-fits
+   every column to the new content on each tick, so a process name or a digit
+   more makes the whole table jump. */
+table {
+  width: 100%;
+  table-layout: fixed;
+  font-family: var(--mono-font-stack);
+  font-variant-numeric: tabular-nums;
+}
+
+td,
+th {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* COMMAND takes the rest; the two number columns are sized for their widest
+   plausible value ("1600.0%", "999.9 GB"). */
+th:nth-child(2),
+td:nth-child(2) {
+  width: 10ch;
+}
+
+th:nth-child(3),
+td:nth-child(3) {
+  width: 11ch;
+}
+
+small {
+  color: var(--secondary-color);
+}

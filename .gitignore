@@ -1,0 +1,12 @@
+# Build output
+/dtop
+
+# Go
+*.test
+*.out
+
+# macOS
+.DS_Store
+
+# Tooling
+.playwright-mcp/

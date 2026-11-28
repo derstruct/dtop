@@ -1,9 +1,9 @@
-// Managed by GoX v0.3.1
+// Managed by GoX v0.4.0
 
 //line app.gox:1
 package main
 
-import _"embed"
+import _ "embed"
 
 import "github.com/doors-dev/gox"
 

@@ -60,8 +60,8 @@ func newMonitor(ctx context.Context, every time.Duration) *monitor {
 			func(m Metrics) []Process {
 				return m.Processes
 			},
-			func(next, prev []Process) bool {
-				return slices.Equal(next, prev)
+			func(prev, next []Process) bool {
+				return slices.Equal(prev, next)
 			},
 		),
 	}

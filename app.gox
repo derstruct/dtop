@@ -4,8 +4,9 @@ import _ "embed"
 
 import "github.com/doors-dev/gox"
 
-// The page is self contained: stylesheets and icon are compiled in and served
-// as hash named, cacheable resources, so there is no CDN and no static server.
+// The page is self contained: stylesheets and icon are compiled into the binary
+// and Doors serves them as hash named, cacheable resources, so there is no CDN
+// and no asset directory to deploy.
 var (
 	//go:embed assets/terminal.css
 	terminalCSS []byte
@@ -40,6 +41,8 @@ elem (a App) Main() {
 			<main class="container">
 				<h1>~("SERVER: ", a.m.Host)</h1>
 				<hr>
+				~// Each gauge, the network line and the process table bind their own
+				~// beam, so a tick re-renders only the parts whose value changed.
 				<section id="metrics" aria-live="polite">
 					~(a.m.CPU.Bind(a.cpu))
 					~(a.m.RAM.Bind(a.ram))

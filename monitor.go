@@ -1,3 +1,10 @@
+// The monitor turns host readings into live page state.
+// One goroutine samples the host every second and publishes each reading into
+// a single doors.Source shared by every open page.
+// *monitor provides a view over this source, where each displayed value is
+// derived into its own beam. A beam fires only when its value changes, so a
+// tick re-renders just the fragments whose numbers moved.
+
 package main
 
 import (

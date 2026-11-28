@@ -64,8 +64,9 @@ Also:
 
 - **No client code.** No `data-init`, no CDN script, no `metricsFragment` string builder — Doors
   owns the transport and the DOM patching.
-- **First paint is live.** The monitor takes its first reading before the server listens, so
-  `GET /` returns populated bars rather than an empty shell waiting a second for the first push.
+- **Page loads don't sample.** The original's home handler runs `collectMetrics()`, so every
+  load waits on a 100 ms CPU sample and a process scan. Here the page renders the monitor's
+  latest reading.
 - **`metrics.go` edits.** `processes` drops cache entries for pids that exited, since one process
   now holds that cache for the server's lifetime, and it clears `cpuValue` once the rows are
   ordered so readings that print the same compare equal.

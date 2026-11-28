@@ -32,12 +32,9 @@ type monitor struct {
 func newMonitor(ctx context.Context, every time.Duration) *monitor {
 	first := collectMetrics()
 
-	// Metrics holds a slice, so the source needs an explicit comparison. Every
-	// reading is a new one, so it always propagates and the derived beams
-	// decide what actually re-renders.
-	source := doors.NewSourceEqual(first, func(_, _ Metrics) bool {
-		return false
-	})
+	// Metrics holds a slice, so it cannot use ==. A nil comparator lets every
+	// reading propagate, and the derived beams decide what actually re-renders.
+	source := doors.NewSourceEqual(first, nil)
 
 	// Derive the specific values the page shows, to minimize the update area:
 	// a reading only re-renders the fragments whose own value changed.
